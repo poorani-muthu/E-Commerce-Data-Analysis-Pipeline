@@ -1,0 +1,8 @@
+duckdb
+pandas
+numpy
+scikit-learn
+statsmodels
+openpyxl
+xlsxwriter
+# optional: pyspark (needs Java), apache-airflow (separate environment, Linux or WSL)
