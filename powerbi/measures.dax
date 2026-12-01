@@ -1,0 +1,17 @@
+// Relationships (all one-to-many, single direction):
+//   dim_date[date_key] -> fact_order_items[date_key] and fact_orders[order_date]
+//   dim_customer[customer_id] -> fact_orders and fact_order_items
+//   dim_product, dim_seller -> fact_order_items
+// Do NOT relate the two fact tables to each other (it creates two filter paths).
+// First add this calculated column to fact_orders, and mark dim_date as the date table:
+//   order_date = DATE(YEAR(fact_orders[purchased_at]), MONTH(fact_orders[purchased_at]), DAY(fact_orders[purchased_at]))
+
+Delivered Orders = CALCULATE(COUNTROWS(fact_orders), fact_orders[order_status] = "delivered")
+GMV = CALCULATE(SUM(fact_orders[gmv]), fact_orders[order_status] = "delivered")
+AOV = DIVIDE([GMV], [Delivered Orders])
+Late Rate = CALCULATE(AVERAGE(fact_orders[is_late]), fact_orders[order_status] = "delivered")
+Avg Review = CALCULATE(AVERAGE(fact_orders[review_score]), fact_orders[order_status] = "delivered")
+GMV Previous Month = CALCULATE([GMV], DATEADD(dim_date[date_key], -1, MONTH))
+GMV MoM % = DIVIDE([GMV] - [GMV Previous Month], [GMV Previous Month])
+// Use this one for category or seller visuals (item grain)
+Item GMV = CALCULATE(SUM(fact_order_items[price]), fact_order_items[order_status] = "delivered")
